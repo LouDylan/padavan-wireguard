@@ -1,0 +1,13 @@
+# Format reference only. Replace the keys, endpoint, local address and routed network.
+# Keep the resulting wg0.conf outside this repository.
+[Interface]
+PrivateKey = <CLIENT_PRIVATE_KEY>
+Address = 10.8.0.2/32
+MTU = 1380
+
+[Peer]
+PublicKey = <SERVER_PUBLIC_KEY>
+# PresharedKey = <SHARED_SECRET_IF_CONFIGURED>
+Endpoint = 192.0.2.10:51820
+AllowedIPs = 10.8.0.0/24
+PersistentKeepalive = 25

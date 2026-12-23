@@ -1,0 +1,46 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: ['VERSION']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify source and build ZIP
+        run: |
+          set -eu
+          python3 -B -m unittest discover -s tests -v
+          python3 tools/package.py
+          (cd dist && sha256sum -c SHA256SUMS)
+          version=$(cat VERSION)
+          unzip -q "dist/padavan-wireguard-$version.zip" -d "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify/padavan-wireguard-$version"
+          python3 -B -m unittest discover -s tests -v
+      - name: Publish tagged source and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(cat VERSION)
+          tag="v$version"
+          gh release create "$tag" "dist/padavan-wireguard-$version.zip" dist/SHA256SUMS \
+            --target "$GITHUB_SHA" --title "$tag · Padavan WireGuard for NEWIFI3 D2" \
+            --notes-file "changes/$tag.md" --latest
+          gh release view "$tag" --json url,assets,isDraft,isPrerelease

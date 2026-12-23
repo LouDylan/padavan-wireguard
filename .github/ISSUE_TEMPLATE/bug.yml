@@ -1,0 +1,42 @@
+name: 故障报告
+description: 记录安装、面板、路由或卸载时的问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请勿上传 wg0.conf、密钥、IP、完整日志或管理页返回内容。敏感问题请先阅读 SECURITY.md。
+  - type: input
+    id: platform
+    attributes:
+      label: 机型、芯片与固件版本
+      placeholder: NEWIFI3 D2 / MT7621 / 3.4.3.9-099_26-03-1
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: 插件版本与存储模式
+      placeholder: v1.0.0 / flash
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 出现问题的阶段
+      options:
+        - 预检或下载
+        - 安装或保存
+        - 管理页面
+        - 首次握手
+        - 路由或 DNS
+        - 开机或重连
+        - 卸载
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 复现步骤、预期结果和实际结果
+      description: 请描述有无握手、收发计数是否变化，并提供脱敏错误信息。
+    validations:
+      required: true
